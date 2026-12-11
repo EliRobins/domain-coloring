@@ -1,0 +1,10 @@
+[package]
+name = "domain_coloring"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+macroquad = "0.4.16"
+complex = { path = "/home/eli/coding/rust/projects/libs/complex" }
+camera = { path = "/home/eli/coding/rust/projects/libs/camera" }
+interp = { path = "/home/eli/coding/rust/projects/libs/interp" }
