@@ -39,7 +39,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
-name = "camera"
+name = "camera_macroquad"
 version = "0.1.0"
 dependencies = [
  "macroquad",
@@ -83,7 +83,7 @@ dependencies = [
 name = "domain_coloring"
 version = "0.1.0"
 dependencies = [
- "camera",
+ "camera_macroquad",
  "complex",
  "interp",
  "macroquad",

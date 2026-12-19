@@ -6,5 +6,5 @@ edition = "2024"
 [dependencies]
 macroquad = "0.4.16"
 complex = { path = "/home/eli/coding/rust/projects/libs/complex" }
-camera = { path = "/home/eli/coding/rust/projects/libs/camera" }
+camera_macroquad = { path = "/home/eli/coding/rust/projects/libs/camera_macroquad" }
 interp = { path = "/home/eli/coding/rust/projects/libs/interp" }
