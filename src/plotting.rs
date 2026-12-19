@@ -1,11 +1,10 @@
 use macroquad::prelude::*;
 
 use complex::Complex;
-use ::camera::{Camera, Keybinds};
+use camera_macroquad::{Camera, Keybinds};
 
 use std::f64::consts;
 
-#[allow(dead_code)]
 pub fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) {
     //let chroma = (1f64 - f64::abs(2f64 * lightness - 1f64)) * saturation;
     let chroma = 2f64 * lightness * (1f64 - lightness) * saturation;
@@ -30,15 +29,12 @@ pub fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) 
     (r1 + m, g1 + m, b1 + m)
 }
 
-#[allow(dead_code)]
 pub fn default_color(hue: f64, _saturation: f64, lightness: f64) -> (f64, f64, f64) {
     let r_hue = (1f64 + f64::cos(hue)) / 2f64;
     let g_hue = (1f64 + f64::cos(hue - consts::TAU / 3f64)) / 2f64;
     let b_hue = (1f64 + f64::cos(hue + consts::TAU / 3f64)) / 2f64;
     (r_hue * lightness, g_hue * lightness, b_hue * lightness)
 }
-
-
 
 pub struct Mapping {
     pub mapping: Box<dyn Fn(Complex, f64) -> Complex>,
@@ -58,6 +54,10 @@ impl Mapping {
     }
 
     pub fn complex_to_color(z: Complex, color_mode: &ColorMode) -> Color {
+        if z.is_nan() {
+            return Color { r: 1f32, g: 1f32, b: 1f32, a: 1f32 };
+        }
+
         let angle = z.arg() + Self::ANGLE_OFFSET;
         let scale = 2f64 * f64::atan(z.magnitude()) / consts::PI;
         let color = match color_mode {
@@ -91,22 +91,27 @@ impl Mapping {
 
 pub fn draw_frame(camera: &Camera, mapping: &Mapping, app: &App) {
     const BACKGROUND_COLOR: Color = BLACK;
+    const DEBUG_COLOR: Color      = MAGENTA;
 
     clear_background(BACKGROUND_COLOR);
 
     mapping.plot(camera, app);
 
-    draw_fps();
-    draw_text(format!("t: {:.3}", app.t), 2.0, 40.0, 30.0, WHITE);
+    if app.show_debug {
+        draw_text(format!("FPS: {:.3}", get_fps()), 2.0, 17.0, 30.0, DEBUG_COLOR);
+        draw_text(format!("Time: {:.3}", app.t), 2.0, 44.0, 30.0, DEBUG_COLOR);
 
+        let mouse_pos = Complex::from(camera.graph_coords(&Vec2::from(mouse_position())));
+        draw_text(format!("Mouse pos: {}", mouse_pos), 2.0, 72.0, 30.0, DEBUG_COLOR);
+    }
 }
 
 pub fn process_input(camera: &mut Camera, app: &mut App) {
-    if is_key_down(KeyCode::Left) {
+    if is_key_down(KeyCode::Left) || is_key_down(KeyCode::H) {
         app.t = clamp(app.t - get_frame_time() / App::TRANSITION_TIME, 0f32, 1f32);
     }
 
-    if is_key_down(KeyCode::Right) {
+    if is_key_down(KeyCode::Right) || is_key_down(KeyCode::L) {
         app.t = clamp(app.t + get_frame_time() / App::TRANSITION_TIME, 0f32, 1f32);
     }
 
@@ -117,7 +122,11 @@ pub fn process_input(camera: &mut Camera, app: &mut App) {
         }
     }
 
-    let keybinds = Keybinds::new(MouseButton::Left, KeyCode::H);
+    if is_key_pressed(KeyCode::F) {
+        app.show_debug = !app.show_debug;
+    }
+
+    let keybinds = Keybinds::new(MouseButton::Left, KeyCode::B);
     camera.process_input(&keybinds);
 }
 
@@ -129,6 +138,7 @@ pub enum ColorMode {
 pub struct App {
     pub t: f32,
     pub color_mode: ColorMode,
+    pub show_debug: bool,
 }
 
 impl App {
@@ -138,6 +148,7 @@ impl App {
         Self {
             t: 0f32,
             color_mode: ColorMode::HSL,
+            show_debug: false,
         }
     }
 }
