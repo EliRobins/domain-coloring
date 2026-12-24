@@ -20,7 +20,7 @@ pub fn eta(z: Complex) -> Complex {
     let mut sign = 1.0;
 
     for k in 1..=ITERATIONS {
-        sum += Complex::pow(Complex::from(1.0 / k as f64), z) * sign;
+        sum += Complex::pow(complex!(1 / {k}), z) * sign;
         sign = -sign;
     }
 
