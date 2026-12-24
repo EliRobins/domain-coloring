@@ -115,7 +115,7 @@ pub fn process_input(camera: &mut Camera, app: &mut App) {
         app.t = clamp(app.t + get_frame_time() / App::TRANSITION_TIME, 0f32, 1f32);
     }
 
-    if is_key_down(KeyCode::C) {
+    if is_key_pressed(KeyCode::C) {
         match app.color_mode {
             ColorMode::Default => app.color_mode = ColorMode::HSL,
             ColorMode::HSL => app.color_mode = ColorMode::Default,
